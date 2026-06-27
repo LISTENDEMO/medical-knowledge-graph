@@ -1,0 +1,22 @@
+FROM m.daocloud.io/docker.io/library/python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PYTHONPATH=/app
+
+WORKDIR /app
+
+COPY backend/requirements.txt /app/backend/requirements.txt
+RUN pip install -i https://mirrors.aliyun.com/pypi/simple --upgrade pip \
+    && pip install -i https://mirrors.aliyun.com/pypi/simple uv \
+    && uv pip install --system --index-url https://mirrors.aliyun.com/pypi/simple -r /app/backend/requirements.txt
+
+COPY backend /app/backend
+COPY src /app/src
+COPY medical.json /app/medical.json
+
+EXPOSE 8000
+
+CMD ["uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+
